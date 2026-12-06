@@ -5,7 +5,8 @@ out/*
 dist/*
 qa/*
 ref/
-docs/
+docs/*
+!docs/ENGINE-MAP.md
 __pycache__/
 *.pyc
 .DS_Store
