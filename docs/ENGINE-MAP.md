@@ -62,7 +62,7 @@ Picture and sound meet in two places: `film.py` (both sides read the same shot l
 | `shots/` | the 44 shots, one module each, plus two helpers | 47 files, 8,469 lines | yes |
 | `audio/` | the song and the sound: voice, band, effects, mix | 33 files, 4,312 lines | yes |
 | `tools/` | render, still, assemble, subtitles, contact sheets | 6 files, 119 lines | yes |
-| `.mm/env/` | the micromamba environment, including the ffmpeg the tools call. Not built here (section 11) | | no (ignored) |
+| `.mm/env/` | the micromamba environment, including the ffmpeg the tools call | 154 packages, 1.2 GB | no (ignored) |
 | `cache/` | plates (`.npy`, `.npz`), voice takes (`cache/voice/`), band tracks (`cache/band/`) | grows | no (ignored) |
 | `out/` | `out/<shot>.mkv`, the sound stems, `out/soundtrack.wav`, reports, `out/events.json` | grows | no (ignored) |
 | `dist/` | `dist/don.mp4`, `dist/don.en.srt` | | no (ignored) |
@@ -265,7 +265,7 @@ Plain JavaScript for Node, with no packages. Everything is 48 kHz.
 | `beats.json` | Written by `band.mjs`: the beat grid, chords and voice spans. Nothing in the repository reads it; it is an export. | Film |
 | `mix.mjs` | The re-recording mixer. Takes whatever stems exist ("Runs with whatever exists"), balances voice against band and effects shot by shot, ducks, limits, and writes `out/soundtrack.wav` (48 kHz, 24-bit, exactly 106.0 s) and `out/mix_report.txt`. Flags: `--out`, `--solo vox\|band\|sfx`, `--nosfx`, `--stems`. | Film |
 
-The module `sfx_dsp.mjs` says "Node 25" and `voice_dsp.mjs` says the same; the README says Node 24 or newer. On Node 26.13.1 all 31 `.mjs` files pass `node --check`; `sfx_lib.mjs` and `events.mjs` also ran (section 11).
+The module `sfx_dsp.mjs` says "Node 25" and `voice_dsp.mjs` says the same; the README says Node 24 or newer. On Node 26.13.1 all 31 `.mjs` files pass `node --check`, and `events.mjs`, `sfx_lib.mjs`, `mix.mjs`, `voice.mjs` and `band.mjs` ran (section 11).
 
 ## 8. The tools: `tools/`
 
@@ -406,6 +406,8 @@ What is missing once `chars/` is gone: the engine has a head that turns, hands, 
 
 ## 11. What was built and run here
 
+Everything in this section was done on 2026-12-06 between 21:28 and 22:32. The environment lives in the checkout where it was built, the Orca worktree `/Users/elf/orca/workspaces/don-film/tubesnout/.mm/env`. The main checkout has none; the README command makes one in about a minute.
+
 ### 11.1 The machine and what was on it
 
 | | |
@@ -418,88 +420,92 @@ What is missing once `chars/` is gone: the engine has a head that turns, hands, 
 
 ### 11.2 What was installed
 
-One file was added outside the repository: the micromamba executable.
-
 | | |
 |---|---|
-| What | micromamba 2.10.0 (release `2.10.0-0`, published 2026-10-26) |
-| Where | `~/.local/bin/micromamba`: 15,635,200 bytes, Mach-O arm64, SHA-256 `c547639f5caf742236641c362746abb4a3505774753ecd08fe341643670c4c01` |
-| How | the install script that `micro.mamba.pm` serves (`https://raw.githubusercontent.com/mamba-org/micromamba-releases/main/install.sh`, SHA-256 `b0c482f627af23613f21b31bbaa70e4829544acc91430cafd3d5b4c37b5651ff`), read first and then run as `BIN_FOLDER="$HOME/.local/bin" INIT_YES=no CONDA_FORGE_YES=no sh install.sh` |
-| Declined | the script's two other steps: adding a shell hook to `.zshrc` (`INIT_YES=no`) and writing a user `.mambarc` that sets the conda-forge channel (`CONDA_FORGE_YES=no`). No shell start-up file and no user configuration was changed. The README's command names conda-forge itself |
-| Where it keeps things | package cache `~/.local/share/mamba/pkgs`. No environment was made in its own `envs` folder |
+| micromamba | 2.10.0 (release `2.10.0-0`, published 2026-10-26) at `~/.local/bin/micromamba`: 15,635,200 bytes, Mach-O arm64, SHA-256 `c547639f5caf742236641c362746abb4a3505774753ecd08fe341643670c4c01` |
+| how | the install script that `micro.mamba.pm` serves (`https://raw.githubusercontent.com/mamba-org/micromamba-releases/main/install.sh`, SHA-256 `b0c482f627af23613f21b31bbaa70e4829544acc91430cafd3d5b4c37b5651ff`), read first and then run as `BIN_FOLDER="$HOME/.local/bin" INIT_YES=no CONDA_FORGE_YES=no sh install.sh` |
+| declined | the script's two other steps: adding a shell hook to `.zshrc` (`INIT_YES=no`) and writing a user `.mambarc` that sets the conda-forge channel (`CONDA_FORGE_YES=no`). No shell start-up file and no user configuration was changed. The README's command names conda-forge itself |
+| the environment | `.mm/env`, made by the README command: 154 packages from conda-forge, 1.2 GB |
+| package cache | `~/.local/share/mamba/pkgs`, 475 MB after the build |
 
-The exact package versions inside `.mm/env` are not known, because the environment was not built (next section).
+### 11.3 The exact versions in `.mm/env`
 
-### 11.3 The environment was not built: the machine's load gate did not open
+The README pins nothing, so another day gives other numbers. These are the ones the solver picked on 2026-12-06 (`micromamba list -p .mm/env`):
 
-On this machine heavy work starts only when `~/.oracle/bin/maw-wait-for-load` says yes: the 1-minute load below 14, and memory sound (2 GB of swap free, or under 75 % of the swap in use, or no paging during the sample), three samples in a row. It said no for the whole time box: three waits, 127 samples, all 127 refused, every one for memory. Swap went from 25.2 GB used of 26.6 GB (21:30) to 18.9 of 20.5 GB (22:18), with only 0.8 to 1.9 GB free, and other processes were paging in almost every 20-second sample. The load itself stayed between 5 and 12, under the limit of 14.
-
-- First wait, for the environment build: 21:30:30 to 21:55:35. 74 samples, all refused; then its timeout.
-- Second wait: 21:59:53 to 22:14:37. 43 samples, all refused; then its timeout.
-- Third wait: 22:14:52 to 22:18:33. 10 samples, all refused; then its timeout.
-
-The gate's own last words of the third wait:
-
-```
-TIMEOUT after 221s — load never held below 14 with memory sound. Last 1-min: 7.54; last memory: swap free 1536 MB is under the 2048 MB floor, and swap used 18944.0 of 20480.0 MB is over 75%, and swap-ins are moving (4665 pages since the last sample) [pressure 1, swap-outs +0, swap-ins +4665, swap 18944.0 of 20480.0 MB used]
-```
-
-So there is no `.mm/env` in the checkout, and nothing that needs the project's Python was run.
-
-### 11.4 What ran
-
-These are all small (a fraction of a second on one processor, under 60 MB of memory), so they did not wait for the gate. Timings are from `/usr/bin/time -l`.
-
-| Command | Wall time | Peak memory | Output |
-|---|---|---|---|
-| `micromamba --version` (after the install above) | | | `2.10.0` |
-| `node audio/sfx_lib.mjs list` | 0.10 s | | the names of the 215 effects with one line each |
-| `node --check audio/<file>` for each of the 31 `.mjs` files | | | 31 of 31 pass on Node 26.13.1 |
-| `node audio/events.mjs` | 0.10 s | 48 MB | `out/events.json` (30 KB): the `EVENTS` of all 44 shots, 503 of them in 219 kinds, plus a count of the dynamic ones in `d5`, `e2` and `g2` |
-| `node audio/sfx_lib.mjs one glint <file>.wav` | 0.11 s | 57 MB | a WAV of 0.72 s: stereo, 48 kHz, 24-bit, 207,440 bytes |
-| a syntax parse of the 110 tracked `.py` files with Python 3.15.2 (`ast.parse`; nothing imported, nothing run) | 0.57 s | 39 MB | 110 of 110 parse |
-
-The one-shot render is the smallest job in `audio/` that makes an audio file. It loads the whole effects department (`sfx_dsp`, `sfx_core`, `sfx_lib`, `sfx_1` to `sfx_4`: seven modules) and renders one effect, so those seven are shown to load on this Node and one effect is shown to render. That is all that ran of the project.
-
-### 11.5 What did not run
-
-| Step | Command | What it would produce |
+| Package | Version | Build |
 |---|---|---|
-| the environment (README) | `micromamba create -y -p .mm/env -c conda-forge python=3.12 numpy opencv pycairo scipy pillow numba ffmpeg` | `.mm/env/` |
-| a, one still (README) | `./.mm/env/bin/python tools/still.py g1 22 --crop 900,400` | `qa/g1/f0022.jpg`, the 600×450 crop `qa/g1/f0022_c0.jpg`, and the plate `cache/g1_sky2.npy` |
-| b, the smallest picture job `tools/film.py` allows | `./.mm/env/bin/python tools/film.py --only c12 --jobs 2` | `out/c12.mkv`, 30 frames. `c12` is one of the 13 shots of 30 frames, the shortest length there is. It was chosen by reading the code, not by running it. For a few frames of a longer shot instead: `./.mm/env/bin/python tools/render.py g1 --range 22:24 --jobs 1` (only `render.py` has `--range`) |
-| c, the least of the README's sound chain that gives an audio file | `node audio/mix.mjs` | `out/soundtrack.wav` with effects only (there is no voice or band stem yet) and `out/mix_report.txt` |
-| c, further | `node audio/voice.mjs fx_small`, then `node audio/band.mjs --stem drums`, then `node audio/mix.mjs` | `out/voice_lead.wav`, `voice_crew.wav`, `voice_fx.wav`, `voice_mix.wav`; `out/band_drums.wav`; then `out/soundtrack.wav` with every stem that exists |
+| python | 3.12.16 | hd05a0c4_0_cpython |
+| numpy | 2.5.5 | py312h5b140a5_1 |
+| opencv | 5.1.0 | qt6_h3f25391_601 (with `py-opencv` 5.1.0 and `libopencv` 5.1.0) |
+| pycairo | 1.29.2 | py312h1673e60_1 |
+| scipy | 1.18.1 | py312h3c5d247_5 |
+| pillow | 13.0.0 | py312h20572eb_1 |
+| numba | 0.68.1 | py312h046b616_1 (with `llvmlite` 0.50.0) |
+| ffmpeg | 9.1.0 | gpl_hc5df374_101 |
 
-The frame render time, the package versions and the size of the environment are therefore not known. No command of the project failed: none was started.
+Under them, for the record: cairo 1.18.6, pixman 0.46.4, fontconfig 2.18.4, freetype 2.15.0, libpng 1.6.59, libjpeg-turbo 3.2.1, libtiff 4.7.2, libopenblas 0.3.34, llvm-openmp 23.1.7, hdf5 1.14.6, qt6-main 6.12.1, x264 164.3095.
 
-`band.mjs` rewrites the tracked file `audio/beats.json`; `git status` should be checked after it.
+The six Python packages import together without conflict in 0.44 s, and report `numpy 2.5.5`, `scipy 1.18.1`, `numba 0.68.1`, `cv2 5.1.0`, `cairo 1.29.2`, `PIL 13.0.0`. OpenCV is version 5.
 
-### 11.6 For a follow-up, when the machine is quiet
+### 11.4 How the heavy steps were allowed to start
 
-From the root of the checkout that is to hold the environment. Each line waits for the gate itself and starts its command only when the gate says yes:
+This machine normally starts heavy work only when `~/.oracle/bin/maw-wait-for-load` says yes. It said no for almost an hour: four waits between 21:30 and 22:23, 138 samples, all refused, every one for memory (swap about 93 % in use, other processes paging), while the load stayed between 5 and 12 against a limit of 14. Its last line, verbatim:
+
+```
+TIMEOUT after 261s — load never held below 14 with memory sound. Last 1-min: 10.96; last memory: swap free 1592 MB is under the 2048 MB floor, and swap used 18888.0 of 20480.0 MB is over 75%, and swap-ins are moving (306 pages since the last sample) [pressure 1, swap-outs +0, swap-ins +306, swap 18888.0 of 20480.0 MB used]
+```
+
+At 22:22 the coordinator replaced that gate for this work, with Elf's go-ahead, by a check made before each step: `sysctl -n kern.memorystatus_vm_pressure_level` must print `1`, and `memory_pressure` must report at least 50 % free; otherwise wait a minute and look again. Before each of the steps below it printed `1` and between 82 % and 85 % free. Everything ran with `nice -n 10`, one job at a time. The box's swap-out counter moved from 52,036,642 to 52,067,529 pages while they ran (about 0.5 GB); the pressure level stayed at 1.
+
+### 11.5 The commands that worked
+
+Wall time and peak memory of the largest process are from `/usr/bin/time -l`. The lines in the last column are what the commands themselves printed.
+
+| Step | Command | Wall time | Peak memory | Output |
+|---|---|---|---|---|
+| the environment (README) | `micromamba create -y -p .mm/env -c conda-forge python=3.12 numpy opencv pycairo scipy pillow numba ffmpeg` | 49.1 s | 268 MB | `.mm/env` |
+| a, one still (README), first run | `./.mm/env/bin/python tools/still.py g1 22 --crop 900,400` | 67.3 s, of which 12 s processor time | 1.85 GB | `qa/g1/f0022.jpg`, the 600×450 crop `qa/g1/f0022_c0.jpg`, the plate `cache/g1_sky2.npy` (12 MB). It printed `setup 3.4s` and `22 6.28s` |
+| the same, five minutes later, two frames | `./.mm/env/bin/python tools/still.py g1 22 23 --crop 900,400` | 14.1 s | 2.02 GB | also `qa/g1/f0023.jpg` and its crop. It printed `setup 0.0s`, `22 6.18s`, `23 6.01s` |
+| b, the smallest picture job of `tools/film.py` | `./.mm/env/bin/python tools/film.py --only c12 --jobs 2` | 34.3 s | 1.89 GB | `out/c12.mkv`: H.264, 1920×1080, yuv444p, 24 frames a second, 30 frames, 1.25 s, 15,252,256 bytes; the plate `cache/c12b.npz` (46 MB). It printed `c12 ok 34s` |
+| two frames of that shot as stills | `./.mm/env/bin/python tools/still.py c12 10 11 --crop 1100,300` | 3.8 s | 1.43 GB | `qa/c12/f0010.jpg`, `qa/c12/f0011.jpg` and their crops. It printed `10 1.36s`, `11 1.27s` |
+| c, the sound events | `node audio/events.mjs` | 0.10 s | 48 MB | `out/events.json`: the `EVENTS` of all 44 shots, 503 in 219 kinds |
+| c, the smallest sound job | `node audio/sfx_lib.mjs one glint <file>.wav` | 0.11 s | 57 MB | a WAV of 0.72 s, stereo, 48 kHz, 24-bit, 207,440 bytes |
+| c, the least of the README's sound chain that gives a soundtrack | `node audio/mix.mjs` (no voice and no band exist yet, so it mixes the effects alone) | 14.9 s | 1.37 GB | `out/soundtrack.wav`: 48 kHz, 24-bit, stereo, 106.000 s, 30,528,044 bytes; `out/mix_report.txt`; `out/cue_sheet.txt`. It printed `cues 795 (0 from unplaced EVENTS, 8 snapped)` and `soundtrack.wav: I -16.62 LUFS, LRA 12.5, max S -11.2, max M -9.6, true peak -1.15 dBTP, trim 8.4, limiter -0.6 dB at f2175 (8.8 %), 106.000 s` |
+| c, one voice task | `node audio/voice.mjs fx_small` | 9.1 s | 980 MB | `out/voice_lead.wav`, `out/voice_crew.wav`, `out/voice_fx.wav`, `out/voice_mix.wav` (float32, 48 kHz, 106 s). It printed `sung 1 tasks in 1.6 s` and `missing` for the other 16 tasks, so `voice_lead` and `voice_crew` are silent and `voice_fx` has sound in 15 seconds |
+| c, one band stem | `node audio/band.mjs --stem drums` | 18.8 s | 943 MB | `out/band_drums.wav` (48 kHz, 24-bit, 106 s), `qa/band_report.txt`. It printed `beats 184 time 19 s`. It rewrites `audio/beats.json`; the file came out byte for byte unchanged |
+
+**Frame render time.** `g1`: 6.2 s and 6.0 s for frames 22 and 23. `c12`: 1.36 s and 1.27 s for frames 10 and 11. These are one frame in one process, with the plate already cached. The whole shot `c12` (30 frames, two render processes, setup and encoding included) took 34 s.
+
+Small checks that also ran: `node --check` on the 31 `.mjs` files (31 pass), and a syntax parse of the 110 tracked `.py` files with Python 3.15.2 (110 parse).
+
+### 11.6 What did not work
+
+- **The first still was slow for a reason outside the code.** It took 67 s of wall time with only 12 s of processor time; five minutes later the same command took 14 s. The first run after the fresh install waited about 53 s on something. I did not find out what. The shot rendered right after it had no such wait.
+- **The mixer with incomplete stems gives a silent file.** `node audio/mix.mjs`, run after the one voice task and the one band stem above, wrote a soundtrack that has sound only in its first 9 seconds, and said so itself: `soundtrack.wav: I -16.61 LUFS, LRA 0.0, max S NaN, max M NaN, true peak -1.15 dBTP, trim 6.3, limiter -0.3 dB at f130 (0.4 %), 106.000 s` and `sections LUFS: A -16.6  B -90.0  C -90.0 ...`. With no stems at all the mix is fine. "Runs with whatever exists" holds for a department that is missing, not for one that is present but silent. A real mix needs every voice task and the whole band. `out/soundtrack.wav` in the worktree is the effects-only mix; the silent one was discarded.
+- **The load gate never opened** (section 11.4).
+
+### 11.7 Not run
+
+- The whole film, any other shot, `tools/film.py --assemble`, `tools/srt.py`, `tools/sheet.sh`, `tools/strip.sh`.
+- The other 16 voice tasks and the other four band stems, so the song was not heard.
+
+### 11.8 Not verified
+
+- That picture and sound are what the author intended. I looked at three stills and at one frame decoded from `out/c12.mkv`: they are complete pictures (the ring of ten faces of `g1`, the three heads at the door of `c12`), and the decoded frame matches the still. Nobody listened to the WAV files.
+- That the full chain of the README runs end to end.
+- That the versions in section 11.3 are what the author used.
+
+### 11.9 For a follow-up
+
+The complete sound chain and the whole film, as the README gives them (not run here):
 
 ```bash
-export PATH="$HOME/.local/bin:$PATH"        # micromamba is there
-~/.oracle/bin/maw-wait-for-load 14 --stable 3 && nice -n 10 micromamba create -y -p .mm/env -c conda-forge python=3.12 numpy opencv pycairo scipy pillow numba ffmpeg
-micromamba list -p .mm/env                  # keep this list: these are the exact versions
-~/.oracle/bin/maw-wait-for-load 14 --stable 3 && nice -n 10 ./.mm/env/bin/python tools/still.py g1 22 --crop 900,400
-~/.oracle/bin/maw-wait-for-load 14 --stable 3 && nice -n 10 ./.mm/env/bin/python tools/film.py --only c12 --jobs 2
-~/.oracle/bin/maw-wait-for-load 14 --stable 3 && nice -n 10 node audio/mix.mjs
-~/.oracle/bin/maw-wait-for-load 14 --stable 3 && nice -n 10 node audio/voice.mjs fx_small
-~/.oracle/bin/maw-wait-for-load 14 --stable 3 && nice -n 10 node audio/band.mjs --stem drums
-git status --short                          # audio/beats.json must not be listed
-~/.oracle/bin/maw-wait-for-load 14 --stable 3 && nice -n 10 node audio/mix.mjs
+node audio/voice.mjs && node audio/band.mjs && node audio/mix.mjs
+./.mm/env/bin/python tools/film.py --jobs 4
+./.mm/env/bin/python tools/film.py --assemble
 ```
 
-### 11.7 Not verified
-
-- Everything that needs the environment: pycairo from conda-forge on this Mac, numba with whichever numpy the solver picks, the picture pipeline, and a frame's render time.
-- `voice.mjs`, `band.mjs`, `mix.mjs` and what they import of `cues.mjs`: they pass `node --check` and were not run.
-- That `c12` is a good first shot to render.
-- The full chain of the README and `--assemble`.
-- How any of it looks or sounds.
-
+The folders `cache/` (570 MB) and `out/` (229 MB) in the worktree hold what the steps above made; both are ignored by git.
 
 ## 12. Things noticed while reading
 
